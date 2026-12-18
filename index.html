@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070d">
+  <title>Neon Warp Arena | Typing & Quiz</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/hud.css">
+  <link rel="stylesheet" href="css/stage-3d.css">
+  <link rel="stylesheet" href="css/quiz.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Neon Warp Arena home">
+        <div class="brand-mark">NW</div>
+        <div><h1>NEON WARP <span>ARENA</span></h1><p>TYPE · THINK · LEVEL UP</p></div>
+      </a>
+      <div class="top-actions">
+        <div class="player-chip"><span class="online-dot"></span><span>PLAYER</span><strong id="playerName">Guest</strong></div>
+        <button class="icon-btn" id="nameBtn" title="Change player name" aria-label="Change player name">✎</button>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <div><p class="eyebrow">YOUR TRAINING ZONE</p><h2>Sharpen your <span>mind & reflexes.</span></h2>
+      <p class="welcome-copy">Build typing speed. Challenge your knowledge. Beat your personal best.</p></div>
+      <div class="welcome-orb"><div class="orb-core">3D</div></div>
+    </section>
+
+    <nav class="mode-nav" aria-label="Game modes">
+      <button class="mode-tab active" data-mode="home">⌂ <span>Overview</span></button>
+      <button class="mode-tab" data-mode="typing">⌨ <span>Typing Arena</span></button>
+      <button class="mode-tab" data-mode="quiz">✦ <span>Quiz Challenge</span></button>
+      <button class="mode-tab" data-mode="stats">▤ <span>My Records</span></button>
+    </nav>
+
+    <main>
+      <section id="homeView" class="view active">
+        <div class="section-heading"><div><p class="eyebrow">COMMAND CENTER</p><h2>Welcome to the arena</h2></div><span class="live-label"><i></i> SYSTEM READY</span></div>
+        <div class="overview-grid">
+          <article class="mode-card typing-card">
+            <div class="card-art typing-art"><span>⌨</span><div class="art-ring"></div></div>
+            <div class="mode-card-body"><p class="eyebrow">MODE 01 · REFLEX</p><h3>Typing Speed 3D</h3><p>Race through random lines inside a speed-reactive neon tunnel. Precision is power.</p><div class="card-meta"><span>30 / 60 / 120 SEC</span><span>3 DIFFICULTIES</span></div><button class="btn btn-primary launch-btn" data-go="typing">ENTER TYPING ARENA <b>→</b></button></div>
+          </article>
+          <article class="mode-card quiz-card">
+            <div class="card-art quiz-art"><span>✦</span><div class="art-ring"></div></div>
+            <div class="mode-card-body"><p class="eyebrow">MODE 02 · KNOWLEDGE</p><h3>Quiz Challenge</h3><p>Test your knowledge, build answer streaks and climb through the difficulty levels.</p><div class="card-meta"><span>10 QUESTIONS</span><span>INSTANT FEEDBACK</span></div><button class="btn btn-rose launch-btn" data-go="quiz">START QUIZ CHALLENGE <b>→</b></button></div>
+          </article>
+        </div>
+        <div class="section-heading compact"><div><p class="eyebrow">YOUR PERFORMANCE</p><h2>Quick statistics</h2></div></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Best Net WPM</div><div id="homeBestWpm" class="stat-val">0</div><small>Typing record</small></div>
+          <div class="stat"><div class="stat-label">Best Quiz Score</div><div id="homeBestQuiz" class="stat-val rose">0%</div><small>Highest percentage</small></div>
+          <div class="stat"><div class="stat-label">Games Played</div><div id="homeGames" class="stat-val">0</div><small>Across both modes</small></div>
+          <div class="stat"><div class="stat-label">Quiz Accuracy</div><div id="homeQuizAcc" class="stat-val rose">—</div><small>All quiz attempts</small></div>
+        </div>
+      </section>
+
+      <section id="typingView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">MODE 01 · REFLEX TRAINING</p><h2>Typing Speed <span class="gradient-text">3D</span></h2></div><button class="text-btn" data-go="home">← Back to overview</button></div>
+        <div class="controls-panel">
+          <div><label>TIME LIMIT</label><div class="chip-group" id="timeChips"><button class="chip" data-sec="30">30s</button><button class="chip active" data-sec="60">60s</button><button class="chip" data-sec="120">120s</button></div></div>
+          <div><label>DIFFICULTY</label><div class="chip-group" id="levelChips"><button class="chip active" data-lvl="easy">Easy</button><button class="chip" data-lvl="medium">Medium</button><button class="chip" data-lvl="hard">Hard</button></div></div>
+        </div>
+        <section class="stats">
+          <div class="stat"><div class="stat-label">Time Left</div><div id="statTime" class="stat-val rose">60s</div></div>
+          <div class="stat"><div class="stat-label">Net WPM</div><div id="statWpm" class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-label">Accuracy</div><div id="statAcc" class="stat-val">100%</div></div>
+          <div class="stat"><div class="stat-label">Lines Done</div><div id="statLines" class="stat-val rose">0</div></div>
+          <div class="stat"><div class="stat-label">Best WPM</div><div id="statBest" class="stat-val">0</div></div>
+        </section>
+        <main class="stage">
+          <canvas id="warpCanvas" aria-hidden="true"></canvas>
+          <div class="stage-content">
+            <div class="speed-meter-row"><span id="bgStatus">3D Tunnel: Idle — start typing to accelerate</span><span id="livePulse" class="speed-pill">0.0 CPS · 0.6x Warp</span></div>
+            <div class="lines-stack">
+              <div class="line-row prev"><span class="line-tag">PREV</span><span id="prevLineText">—</span></div>
+              <div class="line-row active"><span class="line-tag">TYPE</span><div id="activeLineChars"></div></div>
+              <div class="line-row next"><span class="line-tag">NEXT</span><span id="nextLineText"></span></div>
+            </div>
+            <input id="typeBox" class="type-box" type="text" placeholder="Type the active line exactly as shown..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the displayed line">
+            <div class="actions"><div class="btn-row"><button id="startTypingBtn" class="btn btn-primary">Start / Focus</button><button id="restartBtn" class="btn btn-secondary">Restart Game</button><button id="skipLineBtn" class="btn btn-secondary">Skip Line</button></div><span class="hint">Press Enter or complete the line to advance.</span></div>
+            <div id="typingSummary" class="summary"><div id="summaryText"></div><button id="playAgainBtn" class="btn btn-primary">Play Again</button></div>
+          </div>
+        </main>
+      </section>
+
+      <section id="quizView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">MODE 02 · KNOWLEDGE TRAINING</p><h2>Quiz <span class="gradient-text">Challenge</span></h2></div><button class="text-btn" data-go="home">← Back to overview</button></div>
+        <div id="quizSetup" class="quiz-setup panel">
+          <div class="setup-intro"><div class="setup-icon">✦</div><div><p class="eyebrow">BUILD YOUR CHALLENGE</p><h3>Ready to test your knowledge?</h3><p>Choose a category and difficulty. Each round contains 10 questions.</p></div></div>
+          <div class="setup-grid">
+            <div><label for="quizCategory">CATEGORY</label><select id="quizCategory"><option value="mixed">Mixed knowledge</option><option value="technology">Technology</option><option value="science">Science</option><option value="general">General knowledge</option><option value="programming">Programming</option></select></div>
+            <div><label for="quizDifficulty">DIFFICULTY</label><select id="quizDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+            <div><label for="quizTimer">TIME PER QUESTION</label><select id="quizTimer"><option value="15">15 seconds</option><option value="20" selected>20 seconds</option><option value="30">30 seconds</option></select></div>
+          </div>
+          <div class="setup-bottom"><span>10 QUESTIONS · ONE POINT EACH · EXPLANATIONS INCLUDED</span><button id="beginQuizBtn" class="btn btn-rose">BEGIN CHALLENGE →</button></div>
+        </div>
+        <div id="quizGame" class="quiz-game panel hidden">
+          <div class="quiz-topline"><span id="quizCategoryLabel">MIXED KNOWLEDGE</span><span id="quizQuestionCount">QUESTION 01 / 10</span><span class="quiz-timer">◷ <b id="quizTime">20</b>s</span></div>
+          <div class="progress-track"><div id="quizProgress" class="progress-fill"></div></div>
+          <div class="question-area"><p class="eyebrow" id="questionTopic">KNOWLEDGE CHECK</p><h3 id="questionText">Question appears here</h3><div id="answerGrid" class="answer-grid"></div></div>
+          <div id="answerFeedback" class="answer-feedback" aria-live="polite"></div>
+          <div class="quiz-footer"><span> SCORE <strong id="quizScore">0</strong></span><span> STREAK <strong id="quizStreak">0</strong></span><button id="nextQuestionBtn" class="btn btn-primary" disabled>Next question →</button></div>
+        </div>
+        <div id="quizResult" class="quiz-result panel hidden">
+          <div class="result-emblem">✦</div><p class="eyebrow">CHALLENGE COMPLETE</p><h3 id="resultTitle">Excellent work!</h3><div class="result-score"><strong id="resultPercent">0%</strong><span id="resultFraction">0 / 10 correct</span></div>
+          <div class="result-stats"><div><span>Correct</span><b id="resultCorrect">0</b></div><div><span>Incorrect</span><b id="resultWrong">0</b></div><div><span>Best streak</span><b id="resultStreak">0</b></div></div>
+          <div id="reviewList" class="review-list"></div>
+          <div class="result-actions"><button id="retryQuizBtn" class="btn btn-rose">Play Again</button><button class="btn btn-secondary" data-go="stats">View records</button></div>
+        </div>
+      </section>
+
+      <section id="statsView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">PLAYER PROFILE</p><h2>My <span class="gradient-text">Records</span></h2></div><button id="clearRecordsBtn" class="text-btn danger-text">Reset records</button></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Best Net WPM</div><div id="recordBestWpm" class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-label">Best Quiz</div><div id="recordBestQuiz" class="stat-val rose">0%</div></div>
+          <div class="stat"><div class="stat-label">Total Games</div><div id="recordGames" class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-label">Average Quiz</div><div id="recordAvgQuiz" class="stat-val">—</div></div>
+        </div>
+        <div class="panel history-panel"><div class="section-heading compact"><div><p class="eyebrow">RECENT ACTIVITY</p><h3>Performance history</h3></div></div><div id="historyList" class="history-list"><p class="empty-state">No games recorded yet. Enter the arena and set your first record.</p></div></div>
+      </section>
+    </main>
+    <footer><span>NEON WARP ARENA</span><span>TRAIN YOUR SPEED. POWER YOUR FOCUS.</span><span>© <span id="year"></span></span></footer>
+  </div>
+  <script src="data/lines.js"></script><script src="data/questions.js"></script>
+  <script src="js/storage.js"></script><script src="js/warp-3d.js"></script><script src="js/typing-engine.js"></script><script src="js/typing-app.js"></script><script src="js/quiz-app.js"></script><script src="js/app.js"></script>
+</body>
+</html>
